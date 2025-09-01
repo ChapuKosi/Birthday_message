@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ashu's Birthday Messages</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+    * {margin:0; padding:0; box-sizing:border-box;}
+    body {
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      color:#fff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:2rem;
+    }
+    h1 {
+      font-size:2.2rem;
+      font-weight:600;
+      margin-bottom:0.5rem;
+      text-align:center;
+    }
+    .subtitle {
+      font-size:1rem;
+      margin-bottom:2rem;
+      text-align:center;
+      color:#ddd;
+    }
+    .card {
+      background:rgba(255,255,255,0.05);
+      border-radius:15px;
+      backdrop-filter:blur(10px);
+      padding:2rem;
+      width:100%;
+      max-width:600px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.2);
+    }
+    .input-container {
+      margin-bottom:1rem;
+    }
+    input {
+      width:100%;
+      padding:0.9rem;
+      border:none;
+      border-radius:10px;
+      font-size:1rem;
+      font-family:'Poppins',sans-serif;
+      background:rgba(255,255,255,0.1);
+      color:#fff;
+    }
+    input::placeholder {
+      color:#aaa;
+    }
+    input:focus {
+      outline:none;
+      background:rgba(255,255,255,0.2);
+    }
+    button {
+      width:100%;
+      padding:0.9rem;
+      margin-top:0.5rem;
+      border:none;
+      border-radius:10px;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#fff;
+      font-size:1rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 16px rgba(0,0,0,0.3);
+    }
+    .messages-container {
+      margin-top:1.5rem;
+      max-height:350px;
+      overflow-y:auto;
+    }
+    .messages-container::-webkit-scrollbar {width:6px;}
+    .messages-container::-webkit-scrollbar-thumb {
+      background:rgba(255,255,255,0.2);
+      border-radius:10px;
+    }
+    ul {list-style:none; padding:0;}
+    li {
+      background:rgba(255,255,255,0.08);
+      padding:0.8rem 1rem;
+      border-radius:10px;
+      margin-bottom:0.6rem;
+      animation:fadeIn 0.4s ease;
+      font-size:0.95rem;
+      color:#eee;
+    }
+    .time {
+      display:block;
+      font-size:0.75rem;
+      color:#aaa;
+      margin-top:0.3rem;
+    }
+    @keyframes fadeIn {
+      from {opacity:0; transform:translateY(10px);}
+      to {opacity:1; transform:translateY(0);}
+    }
+  </style>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Replace with your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCox910beGigF_3VyHwPINZROmRBXiJ700",
+      authDomain: "ashu-s-bday.firebaseapp.com",
+      projectId: "ashu-s-bday"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function sendMessage() {
+      const input = document.getElementById("message");
+      const msg = input.value.trim();
+      if (!msg) return;
+      await addDoc(collection(db,"messages"), {
+        text: msg,
+        time: Date.now()
+      });
+      input.value = "";
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleString();
+    }
+
+    const list = document.getElementById("messages");
+    const q = query(collection(db,"messages"), orderBy("time","desc"));
+    onSnapshot(q, snapshot=>{
+      list.innerHTML="";
+      snapshot.forEach(doc=>{
+        const data = doc.data();
+        const li = document.createElement("li");
+        li.innerHTML = `${data.text}<span class="time">${formatTime(data.time)}</span>`;
+        list.appendChild(li);
+      });
+    });
+
+    window.sendMessage = sendMessage;
+  </script>
+</head>
+<body>
+  <h1>🎉 Happy Birthday Ashu 🎉</h1>
+  <p class="subtitle">Leave your wishes below</p>
+  <div class="card">
+    <div class="input-container">
+      <input id="message" placeholder="Type your birthday message..." />
+    </div>
+    <button onclick="sendMessage()">Send Message</button>
+    <div class="messages-container">
+      <ul id="messages"></ul>
+    </div>
+  </div>
+</body>
+</html>
